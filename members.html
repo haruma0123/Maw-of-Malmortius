@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>會員資料｜《伊弗利特》魔提斯深淵</title>
+    <meta name="description" content="《伊弗利特》魔提斯深淵公會會員資料">
+
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary-purple: #745ec4;
+            --accent-gold: #ffcf33;
+            --bg-dark: #0a0a0f;
+            --card-bg: rgba(15, 15, 25, 0.92);
+            --text-gray: #e0e0e0;
+            --ff-ui-gold: #c29d5b;
+            --ff-exp-blue: linear-gradient(to bottom, #745ec4 0%, #4a349c 50%, #2a1b6a 100%);
+        }
+
+        * { box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-gray);
+            line-height: 1.8;
+            overflow-x: hidden;
+            cursor: none !important;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        h1, h2, h3, nav a { font-family: 'Cinzel', serif; font-weight: 700; }
+
+        @keyframes yellow-blink {
+            0%, 100% { opacity: 1; text-shadow: 0 0 8px var(--accent-gold); color: var(--accent-gold); }
+            50% { opacity: 0.6; text-shadow: 0 0 20px var(--accent-gold); color: #fff; }
+        }
+        .ff-status-blink { animation: yellow-blink 2s infinite ease-in-out; }
+
+        #et-clock {
+            position: fixed; top: 85px; right: 20px; z-index: 1001;
+            background: rgba(0,0,0,0.6); padding: 5px 15px;
+            border-left: 3px solid var(--ff-ui-gold);
+            font-family: 'Cinzel', serif; font-size: 0.9rem; color: var(--accent-gold);
+        }
+
+        #moogle-cursor { pointer-events: none; position: fixed; width: 60px; z-index: 10000; transform: translate(-50%, -50%); transition: transform 0.1s ease-out; }
+        #moogle-cursor.clicking { transform: translate(-50%, -50%) scale(0.75) rotate(-10deg) !important; }
+        .fat-cat { position: fixed; bottom: 50px; right: 40px; width: 90px; z-index: 100; animation: floatingMinion 4s infinite ease-in-out; pointer-events: none; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6)); }
+        @keyframes floatingMinion { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px) rotate(5deg); } }
+
+        .reveal {
+            position: relative; opacity: 1; transform: translateY(0);
+            margin-bottom: 60px; padding: 50px 40px; background: var(--card-bg);
+            border: 2px solid var(--ff-ui-gold);
+            box-shadow: inset 0 0 20px rgba(194, 157, 91, 0.2), 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .reveal::before { content: "✦"; position: absolute; top: 5px; left: 8px; color: var(--ff-ui-gold); font-size: 1.2rem; }
+        .reveal::after { content: "✦"; position: absolute; top: 5px; right: 8px; color: var(--ff-ui-gold); font-size: 1.2rem; }
+        .corner-decor { position: absolute; bottom: 5px; width: 100%; left: 0; display: flex; justify-content: space-between; padding: 0 8px; color: var(--ff-ui-gold); opacity: 0.8; font-size: 1.2rem; }
+
+        .exp-bar-fixed { position: fixed; bottom: 0; left: 0; width: 100%; height: 14px; background: rgba(0, 0, 0, 0.9); border-top: 1px solid #444; z-index: 9998; }
+        #exp-fill {
+            height: 100%; width: 0%;
+            background: var(--ff-exp-blue);
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.3);
+            transition: width 0.3s ease-out;
+        }
+
+        #background-parallax { position: fixed; top: -5%; left: -5%; width: 110%; height: 110%; z-index: -2; background: linear-gradient(rgba(10, 10, 20, 0.7), rgba(10, 10, 20, 0.85)), url('img/bg.jpg') center/cover; transition: transform 0.25s ease-out; }
+        #canvas-snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        nav { background: rgba(10, 10, 15, 0.96); padding: 1rem; position: fixed; width: 100%; top: 0; z-index: 1000; display: flex; justify-content: center; border-bottom: 2px solid var(--ff-ui-gold); backdrop-filter: blur(10px); }
+        nav a { color: #fff; text-decoration: none; margin: 0 20px; letter-spacing: 2px; cursor: none !important; font-size: 0.95rem; transition: 0.3s; }
+        nav a:hover, nav a.active-page { color: var(--accent-gold); }
+
+        /* --- 會員資料格子樣式 --- */
+        .member-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 25px;
+        }
+        .member-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(194, 157, 91, 0.5);
+            border-left: 4px solid var(--ff-ui-gold);
+            border-radius: 4px;
+            padding: 18px;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .member-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 8px 20px rgba(255, 207, 51, 0.15);
+        }
+        .member-name {
+            color: var(--accent-gold);
+            font-weight: bold;
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+        }
+        .member-meta {
+            font-size: 0.9rem;
+            color: #ddd;
+            margin: 3px 0;
+        }
+        .member-note {
+            font-size: 0.85rem;
+            color: #bdbdbd;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(194, 157, 91, 0.2);
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 24px;
+            color: var(--accent-gold);
+            text-decoration: none;
+            border: 1px solid var(--ff-ui-gold);
+            background: rgba(194, 157, 91, 0.15);
+            border-radius: 4px;
+            cursor: none !important;
+            transition: 0.3s;
+        }
+        .back-btn:hover {
+            background: rgba(194, 157, 91, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            #moogle-cursor, .fat-cat, #et-clock { display: none; }
+            body, .back-btn { cursor: auto !important; }
+            .reveal { padding: 32px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="et-clock">ET 00:00</div>
+    <img src="img/moogle_cursor.png" id="moogle-cursor">
+    <img src="img/minion.png" class="fat-cat">
+    <div class="exp-bar-fixed"><div id="exp-fill"></div></div>
+    <div id="background-parallax"></div>
+    <canvas id="canvas-snow"></canvas>
+
+    <nav id="main-nav">
+        <a href="index.html#home">HOME</a>
+        <a href="index.html#about">ABOUT</a>
+        <a href="index.html#chronicles">CHRONICLES</a>
+        <a href="index.html#rules">RULES</a>
+        <a href="members.html" class="active-page">MEMBERS</a>
+        <a href="index.html#gallery">GALLERY</a>
+        <a href="index.html#recruitment">JOIN</a>
+    </nav>
+
+    <div class="container" style="max-width: 1100px; margin: 0 auto; padding: 120px 20px 40px;">
+        <section class="reveal" id="members-page">
+            <div class="corner-decor"><span>✦</span><span>✦</span></div>
+            <h1 style="text-align: center; color: var(--accent-gold); margin-bottom: 8px;">✦ FC Members ✦</h1>
+            <p style="text-align: center; opacity: 0.85; font-size: 0.95rem;">
+                《伊弗利特》魔提斯深淵・會員資料名冊（可自行複製下方卡片新增會員）
+            </p>
+
+            <div class="member-grid">
+                <div class="member-card">
+                    <div class="member-name">👑 天海布丁</div>
+                    <div class="member-meta">職位：會長・共同經營</div>
+                    <div class="member-meta">定位：公會日常 / 活動籌備</div>
+                    <div class="member-note">歡迎大家來海霧村 3-35 坐坐！</div>
+                </div>
+
+                <div class="member-card">
+                    <div class="member-name">✦ 共同經營夥伴</div>
+                    <div class="member-meta">職位：副會長 / 營運</div>
+                    <div class="member-meta">定位：公會屋 / 休閒揪團</div>
+                    <div class="member-note">一起把深淵變得更熱鬧舒適。</div>
+                </div>
+
+                <div class="member-card">
+                    <div class="member-name">冒險者 01</div>
+                    <div class="member-meta">職位：公會成員</div>
+                    <div class="member-meta">定位：主線 / 拍照裝修</div>
+                    <div class="member-note">填寫你的職業、常出沒時段或一句話。</div>
+                </div>
+
+                <div class="member-card">
+                    <div class="member-name">冒險者 02</div>
+                    <div class="member-meta">職位：公會成員</div>
+                    <div class="member-meta">定位：零式 / 絕本探索</div>
+                    <div class="member-note">填寫你的職業、常出沒時段或一句話。</div>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <a href="index.html" class="back-btn">← 返回公會首頁</a>
+            </div>
+        </section>
+    </div>
+
+    <footer style="text-align: center; padding: 60px 0 140px; opacity: 0.4; font-size: 0.7rem;">
+        <p>&copy; 2025 魔提斯深淵 | 伊弗利特</p>
+        <p>FINAL FANTASY XIV © SQUARE ENIX CO., LTD.</p>
+    </footer>
+
+    <script>
+        function updateET() {
+            const EORZEA_RATIO = 144 / 7;
+            const now = new Date();
+            const epoch = now.getTime() * EORZEA_RATIO;
+            const et = new Date(epoch);
+            const h = et.getUTCHours().toString().padStart(2, '0');
+            const m = et.getUTCMinutes().toString().padStart(2, '0');
+            document.getElementById('et-clock').innerText = `ET ${h}:${m}`;
+        }
+        setInterval(updateET, 1000); updateET();
+
+        const moogle = document.getElementById('moogle-cursor');
+        const bg = document.getElementById('background-parallax');
+        window.addEventListener('mousemove', (e) => {
+            moogle.style.left = e.clientX + "px";
+            moogle.style.top = e.clientY + "px";
+            bg.style.transform = `translate(${(e.clientX - window.innerWidth/2)/85}px, ${(e.clientY - window.innerHeight/2)/85}px) scale(1.05)`;
+        });
+        window.addEventListener('mousedown', () => moogle.classList.add('clicking'));
+        window.addEventListener('mouseup', () => moogle.classList.remove('clicking'));
+
+        const canvas = document.getElementById('canvas-snow');
+        const ctx = canvas.getContext('2d');
+        let snows = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+        class Snow {
+            constructor(layer) { this.layer = layer; this.init(); }
+            init() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.r = (this.layer + 1) * Math.random() * 1.5; this.s = (this.layer + 1) * 0.4 + Math.random() * 0.5; this.o = 0.15 + (this.layer * 0.15); }
+            update() { this.y += this.s; if (this.y > canvas.height) this.y = -10; }
+            draw() { ctx.fillStyle = `rgba(255,255,255,${this.o})`; ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI*2); ctx.fill(); }
+        }
+        for(let l=0; l<3; l++) for(let i=0; i<25; i++) snows.push(new Snow(l));
+        function animate() { ctx.clearRect(0,0,canvas.width,canvas.height); snows.forEach(s => { s.update(); s.draw(); }); requestAnimationFrame(animate); }
+        animate();
+
+        const expFill = document.getElementById('exp-fill');
+        const nav = document.getElementById('main-nav');
+        let lastScrollTop = 0;
+        window.addEventListener('scroll', () => {
+            const st = window.pageYOffset || document.documentElement.scrollTop;
+            const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = totalHeight > 0 ? (st / totalHeight) * 100 : 0;
+            expFill.style.width = scrollPercent + "%";
+            if (st > lastScrollTop && st > 100) nav.style.transform = "translateY(-100%)";
+            else nav.style.transform = "translateY(0)";
+            lastScrollTop = st;
+        });
+    </script>
+</body>
+</html>
