@@ -108,20 +108,22 @@
         nav a { color: #fff; text-decoration: none; margin: 0 20px; letter-spacing: 2px; cursor: none !important; font-size: 0.95rem; transition: 0.3s; }
         nav a:hover { color: var(--accent-gold); }
 
-        .gallery-container { position: relative; padding: 0 45px; }
-        .gallery-viewport { overflow: hidden; width: 100%; }
-        .gallery-wrapper { display: flex; transition: transform 0.5s ease; gap: 15px; }
-        .gallery-item { min-width: calc(25% - 11.25px); height: 200px; border: 1px solid rgba(194, 157, 91, 0.4); overflow: hidden; cursor: none !important; }
-        .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
-        
-        .arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.8); color: var(--ff-ui-gold); border: 1px solid var(--ff-ui-gold); width: 40px; height: 60px; cursor: none !important; z-index: 10; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        /* --- Google 相簿卡片樣式 --- */
+        .google-album-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 25px; }
+        .google-album-card { position: relative; display: block; border: 1px solid rgba(194, 157, 91, 0.55); border-radius: 4px; overflow: hidden; text-decoration: none; color: #fff; background: rgba(0, 0, 0, 0.5); cursor: none !important; transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
+        .google-album-card:hover { transform: translateY(-4px); border-color: var(--accent-gold); box-shadow: 0 8px 24px rgba(255, 207, 51, 0.18); }
+        .google-album-card img { width: 100%; height: 200px; object-fit: cover; display: block; transition: transform 0.4s ease, filter 0.3s ease; }
+        .google-album-card:hover img { transform: scale(1.05); filter: brightness(0.75); }
+        .google-album-info { padding: 14px 16px; background: rgba(10, 10, 18, 0.9); border-top: 1px solid rgba(194, 157, 91, 0.3); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .google-album-title { font-weight: bold; color: var(--accent-gold); font-size: 0.95rem; }
+        .google-album-badge { font-size: 0.8rem; color: #fff; background: rgba(194, 157, 91, 0.25); border: 1px solid var(--ff-ui-gold); padding: 3px 10px; border-radius: 3px; white-space: nowrap; }
+
         .discord-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; background: var(--discord-color); color: white; padding: 18px 45px; text-decoration: none; font-weight: bold; margin-top: 20px; cursor: none !important; transition: 0.3s; border-radius: 4px; }
         
         #level-up-toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.5); z-index: 10001; opacity: 0; pointer-events: none; transition: 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         #level-up-toast.active { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
 
-        @media (max-width: 900px) { .gallery-item { min-width: calc(50% - 7.5px); } }
-        @media (max-width: 600px) { .gallery-item { min-width: 100%; } #moogle-cursor, .fat-cat, #et-clock { display: none; } body { cursor: auto !important; } }
+        @media (max-width: 600px) { #moogle-cursor, .fat-cat, #et-clock { display: none; } body, .google-album-card { cursor: auto !important; } }
     </style>
 </head>
 <body>
@@ -133,7 +135,6 @@
     <div class="exp-bar-fixed"><div id="exp-fill"></div></div>
     <div id="background-parallax"></div>
     <canvas id="canvas-snow"></canvas>
-    <div id="lightbox" style="display:none; position:fixed; z-index:9999; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); justify-content:center; align-items:center;" onclick="this.style.display='none'"><img id="lightbox-img" style="max-width:90%; max-height:85%; border:1px solid var(--ff-ui-gold);"></div>
 
     <nav id="main-nav">
         <a href="#home">HOME</a>
@@ -219,19 +220,16 @@
         <section class="reveal" id="gallery">
             <div class="corner-decor"><span>✦</span><span>✦</span></div>
             <h2 style="text-align: center; color: var(--accent-gold);">✦ Adventure Log ✦</h2>
-            <div class="gallery-container">
-                <button class="arrow arrow-left" onclick="moveGallery(-1)" style="left: 0;">❮</button>
-                <div class="gallery-viewport">
-                    <div class="gallery-wrapper" id="galleryWrapper">
-                        <div class="gallery-item" onclick="openLightbox('img/photo1.webp')"><img src="img/photo1.webp" loading="lazy"></div>
-                        <div class="gallery-item" onclick="openLightbox('img/photo2.webp')"><img src="img/photo2.webp" loading="lazy"></div>
-                        <div class="gallery-item" onclick="openLightbox('img/photo3.webp')"><img src="img/photo3.webp" loading="lazy"></div>
-                        <div class="gallery-item" onclick="openLightbox('img/photo4.webp')"><img src="img/photo4.webp" loading="lazy"></div>
-                        <div class="gallery-item" onclick="openLightbox('img/photo5.webp')"><img src="img/photo5.webp" loading="lazy"></div>
-                        <div class="gallery-item" onclick="openLightbox('img/photo6.webp')"><img src="img/photo6.webp" loading="lazy"></div>
+            <p style="text-align: center; opacity: 0.85; font-size: 0.95rem;">點擊下方圖片即可前往 Google 相簿瀏覽完整冒險紀錄</p>
+            <div class="google-album-grid">
+                <!-- 將 href 替換為你的 Google 相簿分享連結，src 替換為封面圖 -->
+                <a href="https://photos.google.com/album/AF1QipMrntG2DtjcS7J1zyfLHEGWRYvmfOLCirPmfX7X" target="_blank" rel="noopener noreferrer" class="google-album-card">
+                    <img src="img/photo1.webp" alt="公會活動與合照相簿" loading="lazy">
+                    <div class="google-album-info">
+                        <span class="google-album-title">📸 公會活動與合照相簿</span>
+                        <span class="google-album-badge">Google 相簿 ↗</span>
                     </div>
-                </div>
-                <button class="arrow arrow-right" onclick="moveGallery(1)" style="right: 0;">❯</button>
+                </a>
             </div>
         </section>
 
@@ -250,7 +248,7 @@
                 <p style="font-size: 0.95rem; opacity: 0.9;">我們都非常歡迎你的加入！</p>
                 <p style="font-size: 0.95rem; opacity: 0.9;">請加入discord留下你的遊戲ID或直接在遊戲內申請</p>
                 <a href="https://discord.gg/xJW4MbqtDP" target="_blank" class="discord-btn">
-                    <svg width="24" height="24" viewBox="0 0 127 96" fill="white"><path d="M107.7 8A105 105 0 0081.5 0a72 72 0 00-3.4 6.8 97.7 97.7 0 00-29 0 72 72 0 00-3.4-6.8 105.9 105.9 0 00-26.3 8C2.7 32.6-1.8 56.6.5 80a105.7 105.7 0 0032.2 16.3 77.7 77.7 0 007.2-11.7 68.5 68.5 0 01-10.5-5.5l2.5-2a73.5 73.5 0 0063.3 0l2.5 2a68.4 68.4 0 01-10.5 5.5 77.7 77.7 0 007.2 11.7 105.6 105.6 0 0032.2-16.3c12.4-27.7 3.1-51.4-9.5-72zM42.5 65.7c-6.3 0-11.4-5.7-11.4-12.7S36.2 40.3 42.5 40.3 54 46 54 53s-5.1 12.7-11.5 12.7zm42.2 0c-6.3 0-11.5-5.7-11.5-12.7S78.4 40.3 84.7 40.3 96.2 46 96.2 53s-5.2 12.7-14 12.7z""")/>></svg>
+                    <svg width="24" height="24" viewBox="0 0 127 96" fill="white"><path d="M107.7 8A105 105 0 0081.5 0a72 72 0 00-3.4 6.8 97.7 97.7 0 00-29 0 72 72 0 00-3.4-6.8 105.9 105.9 0 00-26.3 8C2.7 32.6-1.8 56.6.5 80a105.7 105.7 0 0032.2 16.3 77.7 77.7 0 007.2-11.7 68.5 68.5 0 01-10.5-5.5l2.5-2a73.5 73.5 0 0063.3 0l2.5 2a68.4 68.4 0 01-10.5 5.5 77.7 77.7 0 007.2 11.7 105.6 105.6 0 0032.2-16.3c12.4-27.7 3.1-51.4-9.5-72zM42.5 65.7c-6.3 0-11.4-5.7-11.4-12.7S36.2 40.3 42.5 40.3 54 46 54 53s-5.1 12.7-11.5 12.7zm42.2 0c-6.3 0-11.5-5.7-11.5-12.7S78.4 40.3 84.7 40.3 96.2 46 96.2 53s-5.2 12.7-14 12.7z"></path></svg>
                     <span>點擊按鍵加入Discord</span>
                 </a>
             </div>
@@ -318,23 +316,10 @@
             document.querySelectorAll('.reveal').forEach(el => { if (el.getBoundingClientRect().top < window.innerHeight - 100) el.classList.add('active'); });
         });
 
-        let currentIdx = 0;
-        window.addEventListener('resize', () => moveGallery(0));
-        function moveGallery(dir) {
-            const wrapper = document.getElementById('galleryWrapper');
-            const items = document.querySelectorAll('.gallery-item');
-            if (items.length === 0) return;
-            const displayCount = window.innerWidth > 900 ? 4 : (window.innerWidth > 600 ? 2 : 1);
-            currentIdx = Math.max(0, Math.min(currentIdx + dir, items.length - displayCount));
-            const width = items[0].offsetWidth + 15;
-            wrapper.style.transform = `translateX(${-currentIdx * width}px)`;
-        }
-        function openLightbox(src) { document.getElementById('lightbox-img').src = src; document.getElementById('lightbox').style.display = 'flex'; }
-
         const DISCORD_SERVER_ID = "1442859417035866259";
         async function fetchDiscordStatus() {
             try {
-                const response = await fetch(`https://discord.com{DISCORD_SERVER_ID}/widget.json`);
+                const response = await fetch(`https://discord.com/api/guilds/${DISCORD_SERVER_ID}/widget.json`);
                 const data = await response.json();
                 if (data.presence_count !== undefined) document.getElementById('discord-online').innerText = data.presence_count;
             } catch (error) { console.error("Discord Widget Error"); }
